@@ -889,7 +889,7 @@
         chatHistory.push({ role: 'Пользователь', text: text || '[Фото]' });
 
         const base = ["https://", "text.pollinations.ai", "/"].join("");
-        const url = base + encodeURIComponent(fullPrompt) + "?model=gemini&seed=" + Date.now();
+        const url = base + encodeURIComponent(fullPrompt) + "?model=openai&seed=" + Date.now();
         const response = await fetch(url);
         const reply = await response.text();
         
