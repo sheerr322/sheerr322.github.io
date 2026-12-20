@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.sheerr322.twa",
+        "sha256_cert_fingerprints": ["16:D5:00:4F:67:69:E3:96:D3:96:04:9A:9E:E1:ED:53:4D:87:16:75:4D:16:12:58:E6:8F:3B:62:D6:C0:C6:FA"]
+      }
+    }]
