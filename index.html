@@ -431,7 +431,7 @@
     <div class="chat-input-area">
       <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)">
       <button class="icon-btn" onclick="document.getElementById('camera-input').click()">📷</button>
-      <input type="search" id="chat-input" name="q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Напиши задание или уточни..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <textarea id="chat-input" rows="1" placeholder="Напиши задание..." style="margin:0; border-radius:20px; background:#131314; border:1px solid #3c4043; padding:10px 16px; color:#fff; height:42px; line-height:20px;" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
       <button class="icon-btn send-btn" onclick="sendMessage()">➤</button>
     </div>
   </div>
