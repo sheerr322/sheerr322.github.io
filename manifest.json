@@ -1,15 +1,24 @@
 {
   "name": "Akademi",
   "short_name": "Akademi",
+  "description": "Школьный планировщик расписания, звонков и оценок",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#09090b",
   "theme_color": "#09090b",
   "icons": [
     {
-      "src": "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%2309090b'/><path fill='%23dc2626' d='M256 230 C215 128, 128 128, 179 230 C77 179, 51 281, 164 297 C77 358, 154 435, 230 348 C230 450, 281 450, 281 348 C358 435, 435 358, 348 297 C460 281, 435 179, 333 230 C384 128, 297 128, 256 230 Z'/><path fill='%23dc2626' d='M246 348 L230 480 L266 480 L261 348 Z'/></svg>",
+      "src": "https://placehold.co",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://placehold.co",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
