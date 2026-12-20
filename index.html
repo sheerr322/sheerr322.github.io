@@ -24,7 +24,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-    /* Grimoire Top Header */
     header {
       padding: 14px 18px;
       background: linear-gradient(180deg, #121217 0%, #09090b 100%);
@@ -64,13 +63,11 @@
       cursor: pointer;
     }
 
-    /* Main Content Area */
     .content { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: 86px; }
     .section { display: none; animation: fadeIn 0.18s ease; }
     .section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Live Lesson Timer Banner */
     .timer-card {
       background: linear-gradient(145deg, #14141a 0%, #0e0e12 100%);
       border: 1px solid var(--gold-dim);
@@ -97,7 +94,6 @@
     .progress-track { width: 100%; height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #991b1b, var(--crimson)); width: 0%; transition: width 0.5s linear; }
 
-    /* Days Selector */
     .days { display: flex; gap: 8px; margin-bottom: 14px; }
     .day-btn {
       flex: 1; background: var(--surface); border: 1px solid var(--border);
@@ -110,7 +106,6 @@
       border-color: var(--crimson);
     }
 
-    /* Grimoire Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -144,7 +139,6 @@
     .lesson-name { font-weight: 600; font-size: 15px; color: var(--text); }
     .lesson-time { font-size: 12px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    /* Inputs & Buttons */
     input, textarea {
       width: 100%; background: var(--bg); border: 1px solid var(--border);
       color: var(--text); padding: 11px 13px; border-radius: 10px;
@@ -170,7 +164,6 @@
       font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
-    /* Bottom Navigation */
     nav {
       position: fixed; bottom: 0; width: 100%;
       background: rgba(17, 17, 21, 0.95); backdrop-filter: blur(10px);
@@ -186,7 +179,6 @@
     .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
     .nav-item.active .nav-dot { background: var(--crimson); }
 
-    /* Bells Modal */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.8);
       backdrop-filter: blur(4px); z-index: 500;
@@ -203,7 +195,6 @@
     }
     .bell-row:last-child { border-bottom: none; }
 
-    /* SECRET AI CHAT OVERLAY */
     #ai-overlay { position: fixed; inset: 0; background: #131314; z-index: 999; display: none; flex-direction: column; transition: background 0.2s; }
     #ai-overlay.open { display: flex; }
     .ai-header {
@@ -230,7 +221,6 @@
       border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
 
-    /* Quick Prompt Chips */
     .quick-prompts {
       display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px 4px;
       background: #1e1f20; border-top: 1px solid #2c2d30; scrollbar-width: none;
@@ -246,10 +236,10 @@
     }
 
     .chat-input-area { padding: 8px 14px 14px; background: #1e1f20; display: flex; gap: 8px; align-items: center; }
-    .chat-input-area input[type="search"] {
-      margin: 0; border-radius: 22px; background: #131314;
-      border: 1px solid #3c4043; padding: 11px 16px; color: #fff;
-      -webkit-appearance: none;
+    .chat-input-area textarea {
+      margin: 0; border-radius: 20px; background: #131314;
+      border: 1px solid #3c4043; padding: 10px 16px; color: #fff;
+      height: 42px; line-height: 20px;
     }
     .icon-btn {
       background: #2b2c2f; border: none; color: #fff;
@@ -259,7 +249,6 @@
     }
     .send-btn { background: var(--crimson); }
 
-    /* STEALTH DESK DIMMER MODE */
     #ai-overlay.stealth-desk { background: #000000 !important; }
     #ai-overlay.stealth-desk .ai-header,
     #ai-overlay.stealth-desk .quick-prompts,
@@ -267,7 +256,7 @@
     #ai-overlay.stealth-desk .msg.bot { color: #52525b !important; }
     #ai-overlay.stealth-desk .msg.user { background: #0d0d0f !important; color: #52525b !important; }
     #ai-overlay.stealth-desk .msg img { opacity: 0.25; }
-    #ai-overlay.stealth-desk .chat-input-area input[type="search"] { background: #000000 !important; border-color: #1a1a1a !important; color: #666 !important; }
+    #ai-overlay.stealth-desk .chat-input-area textarea { background: #000000 !important; border-color: #1a1a1a !important; color: #666 !important; }
     #ai-overlay.stealth-desk .chip { background: #0a0a0a !important; border-color: #1a1a1a !important; color: #52525b !important; }
     #ai-overlay.stealth-desk .chip.active { border-color: #450a0a !important; color: #7f1d1d !important; }
     #ai-overlay.stealth-desk .boss-btn { background: #450a0a !important; color: #a1a1aa !important; }
@@ -292,7 +281,6 @@
   </header>
 
   <div class="content">
-    <!-- TAB 1: SCHEDULE -->
     <div id="tab-schedule" class="section active">
       <div class="timer-card">
         <div class="timer-top">
@@ -323,7 +311,6 @@
       </div>
     </div>
 
-    <!-- TAB 2: HOMEWORK -->
     <div id="tab-hw" class="section">
       <div class="card">
         <div class="card-header"><span>Запись в гримуар ДЗ</span></div>
@@ -334,7 +321,6 @@
       <div id="hw-list"></div>
     </div>
 
-    <!-- TAB 3: SCROLLS (CHEAT SHEETS) -->
     <div id="tab-scrolls" class="section">
       <div class="card">
         <div class="card-header"><span>Новый свиток (шпаргалка)</span></div>
@@ -345,7 +331,6 @@
       <div id="scrolls-list"></div>
     </div>
 
-    <!-- TAB 4: GRADES + TERM COUNTDOWN -->
     <div id="tab-grades" class="section">
       <div class="card">
         <div class="card-header">
@@ -368,7 +353,6 @@
     </div>
   </div>
 
-  <!-- BELLS MODAL -->
   <div class="modal-bg" id="bells-modal" onclick="if(event.target===this) toggleBells()">
     <div class="modal-card">
       <div class="card-header">
@@ -398,7 +382,6 @@
     </div>
   </nav>
 
-  <!-- SECRET AI CHAT OVERLAY -->
   <div id="ai-overlay">
     <div class="ai-header">
       <div class="ai-title">
@@ -419,7 +402,6 @@
       <img id="img-preview" style="height: 64px; border-radius: 8px; border: 1px solid #3c4043;">
     </div>
 
-    <!-- QUICK PROMPT CHIPS -->
     <div class="quick-prompts" id="prompt-chips">
       <div class="chip active" onclick="selectMode(this, 'default')">🎯 Чётко и по делу</div>
       <div class="chip" onclick="selectMode(this, 'student')">✍️ Как школьник</div>
@@ -431,7 +413,7 @@
     <div class="chat-input-area">
       <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)">
       <button class="icon-btn" onclick="document.getElementById('camera-input').click()">📷</button>
-      <textarea id="chat-input" rows="1" placeholder="Напиши задание..." style="margin:0; border-radius:20px; background:#131314; border:1px solid #3c4043; padding:10px 16px; color:#fff; height:42px; line-height:20px;" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
+      <textarea id="chat-input" rows="1" placeholder="Напиши задание..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
       <button class="icon-btn send-btn" onclick="sendMessage()">➤</button>
     </div>
   </div>
@@ -454,4 +436,22 @@
         { num: 3, name: 'География' },
         { num: 4, name: 'Музыка' },
         { num: 5, name: 'История' },
-    
+        { num: 6, name: 'Вероятность и статистика' },
+        { num: 7, name: 'Алгебра' }
+      ],
+      'Вт': [
+        { num: 1, name: 'Литература' },
+        { num: 2, name: 'Физика' },
+        { num: 3, name: 'Геометрия' },
+        { num: 4, name: 'Английский язык' },
+        { num: 5, name: 'Информатика' },
+        { num: 6, name: 'Труд' }
+      ],
+      'Ср': [
+        { num: 1, name: 'История' },
+        { num: 2, name: 'Литература' },
+        { num: 3, name: 'Английский язык' },
+        { num: 4, name: 'География' },
+        { num: 5, name: 'Алгебра' },
+        { num: 6, name: 'Русский язык' },
+        
