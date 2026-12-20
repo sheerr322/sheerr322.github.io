@@ -812,7 +812,7 @@
     let currentPromptMode = 'default';
     let chatHistory = [];
 
-        const promptInstructions = {
+    const promptInstructions = {
       default: "Ты умный, шарящий и дружелюбный ИИ-собеседник (на базе Gemini). Общайся свободно на русском языке на любые темы: игры, музыка, фильмы, повседневные вопросы, юмор или учёба. Понимай любой сленг и опечатки с полуслова, отвечай по делу, без занудства и моралей.",
       student: "Отвечай на русском языке простым, естественным языком обычного ученика 7 класса — без заумных терминов и сложных оборотов, чтобы учитель подумал, что ученик написал сам.",
       short: "Дай ТОЛЬКО финальный ответ (цифру, букву теста или слово) без объяснений и лишних слов. Если заданий несколько — списком по номерам.",
@@ -883,17 +883,23 @@
       chatBox.innerHTML += `<div class="msg bot" id="${loadingId}" style="color:#8b8b99;">Решаю...</div>`;
       chatBox.scrollTop = chatBox.scrollHeight;
 
-            try {
-        const historyText = chatHistory.slice(-6).map(m => `${m.role}: ${m.text}`).join('\n');
-        const fullPrompt = `${promptInstructions[currentPromptMode]}\n\nИстория диалога:\n${historyText}\n\nПользователь: ${text || 'Ответь по фото'}\nАссистент:`;
-        chatHistory.push({ role: 'Пользователь', text: text || '[Фото]' });
+                  try {
+        chatHistory.push({ role: 'user', content: text || 'Ответь по фото' });
+        if (chatHistory.length > 6) chatHistory = chatHistory.slice(-6);
 
         const base = ["https://", "text.pollinations.ai", "/"].join("");
-        const url = base + encodeURIComponent(fullPrompt) + "?model=openai&seed=" + Date.now();
-        const response = await fetch(url);
+        const response = await fetch(base, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: [
+              { role: 'system', content: promptInstructions[currentPromptMode] },
+              ...chatHistory
+            ]
+          })
+        });
         const reply = await response.text();
-        
-        chatHistory.push({ role: 'Ассистент', text: reply });
+        chatHistory.push({ role: 'assistant', content: reply });
 
         const botEl = document.getElementById(loadingId);
         botEl.style.color = '';
