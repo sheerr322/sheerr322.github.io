@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Akademi</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#09090b">
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111115;
+      --surface-elevated: #18181f;
+      --border: #24242e;
+      --text: #f4f4f6;
+      --muted: #8b8b99;
+      --crimson: #dc2626;
+      --crimson-glow: rgba(220, 38, 38, 0.15);
+      --gold: #d4af37;
+      --gold-dim: rgba(212, 175, 55, 0.25);
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Grimoire Top Header */
+    header {
+      padding: 14px 18px;
+      background: linear-gradient(180deg, #121217 0%, #09090b 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      position: relative;
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      bottom: 0; left: 18px; right: 18px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; cursor: pointer; }
+    .clover-seal {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: #141419; border: 1px solid var(--gold-dim);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.12);
+    }
+    .clover-seal svg { width: 20px; height: 20px; fill: var(--crimson); }
+    .brand-title { font-weight: 700; font-size: 18px; letter-spacing: 0.6px; color: var(--text); }
+    .brand-sub { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold); display: block; margin-top: 1px; }
+
+    .bells-pill {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Main Content Area */
+    .content { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: 86px; }
+    .section { display: none; animation: fadeIn 0.18s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Live Lesson Timer Banner */
+    .timer-card {
+      background: linear-gradient(145deg, #14141a 0%, #0e0e12 100%);
+      border: 1px solid var(--gold-dim);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .timer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .timer-badge {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+      font-weight: 700; color: var(--crimson); display: flex; align-items: center; gap: 6px;
+    }
+    .pulse-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson); animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .timer-clock {
+      font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums;
+      color: var(--text); letter-spacing: 0.5px;
+    }
+    .timer-subj { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+    .progress-track { width: 100%; height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #991b1b, var(--crimson)); width: 0%; transition: width 0.5s linear; }
+
+    /* Days Selector */
+    .days { display: flex; gap: 8px; margin-bottom: 14px; }
+    .day-btn {
+      flex: 1; background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); padding: 9px 0; border-radius: 10px;
+      font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .day-btn.active {
+      background: var(--crimson-glow);
+      color: #fff;
+      border-color: var(--crimson);
+    }
+
+    /* Grimoire Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .card-header {
+      font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px;
+      color: var(--gold); font-weight: 700; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .lesson-row {
+      display: flex; align-items: center; padding: 11px 0;
+      border-bottom: 1px solid rgba(36, 36, 46, 0.7);
+    }
+    .lesson-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .lesson-row:first-child { padding-top: 2px; }
+    .lesson-row.now .lesson-num { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+    .lesson-row.now .lesson-name { color: #fff; }
+
+    .lesson-num {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      color: var(--crimson); font-weight: 700; font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+      margin-right: 12px; flex-shrink: 0;
+    }
+    .lesson-info { flex: 1; }
+    .lesson-name { font-weight: 600; font-size: 15px; color: var(--text); }
+    .lesson-time { font-size: 12px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* Inputs & Buttons */
+    input, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 11px 13px; border-radius: 10px;
+      font-size: 14px; margin-top: 8px; outline: none; resize: none;
+    }
+    input[type="date"] { color-scheme: dark; }
+    input:focus, textarea:focus { border-color: var(--crimson); }
+
+    .btn {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+      color: #fff; border: 1px solid rgba(255,255,255,0.1);
+      padding: 11px 16px; border-radius: 10px; font-weight: 600;
+      font-size: 14px; cursor: pointer; width: 100%; margin-top: 10px;
+    }
+    .btn-ghost {
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      color: var(--muted); padding: 6px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-solve {
+      background: var(--crimson-glow); border: 1px solid var(--crimson);
+      color: #fca5a5; padding: 6px 11px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    nav {
+      position: fixed; bottom: 0; width: 100%;
+      background: rgba(17, 17, 21, 0.95); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex; padding: 10px 0 12px;
+    }
+    .nav-item {
+      flex: 1; text-align: center; color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .nav-item.active { color: var(--crimson); }
+    .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
+    .nav-item.active .nav-dot { background: var(--crimson); }
+
+    /* Bells Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(4px); z-index: 500;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--gold-dim);
+      border-radius: 16px; width: 100%; max-width: 380px; padding: 18px;
+    }
+    .bell-row {
+      display: flex; justify-content: space-between; padding: 8px 0;
+      border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .bell-row:last-child { border-bottom: none; }
+
+    /* SECRET AI CHAT OVERLAY */
+    #ai-overlay { position: fixed; inset: 0; background: #131314; z-index: 999; display: none; flex-direction: column; transition: background 0.2s; }
+    #ai-overlay.open { display: flex; }
+    .ai-header {
+      padding: 12px 14px; background: #1e1f20;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #2c2d30;
+    }
+    .ai-title { font-weight: 600; font-size: 15px; color: #e3e3e3; display: flex; align-items: center; gap: 6px; }
+    .boss-btn {
+      background: var(--crimson); color: #fff; border: none;
+      padding: 6px 12px; border-radius: 8px; font-weight: 700;
+      font-size: 12px; letter-spacing: 0.5px; cursor: pointer;
+    }
+    .chat-box { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .msg { max-width: 90%; padding: 12px 16px; border-radius: 18px; font-size: 15px; line-height: 1.55; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: #2b2c2f; color: #fff; border-bottom-right-radius: 4px; }
+    .msg.bot { align-self: flex-start; background: transparent; color: #e3e3e3; padding: 0; width: 100%; }
+    .msg img { max-width: 100%; border-radius: 10px; margin-bottom: 8px; display: block; }
+    .msg code { background: #1e1f20; padding: 2px 6px; border-radius: 5px; font-family: monospace; font-size: 13px; }
+    
+    .save-scroll-btn {
+      display: inline-block; margin-top: 8px; background: #1e1f20;
+      border: 1px solid #3c4043; color: var(--gold); padding: 4px 10px;
+      border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Quick Prompt Chips */
+    .quick-prompts {
+      display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px 4px;
+      background: #1e1f20; border-top: 1px solid #2c2d30; scrollbar-width: none;
+    }
+    .quick-prompts::-webkit-scrollbar { display: none; }
+    .chip {
+      background: #2b2c2f; border: 1px solid #3c4043; color: #e3e3e3;
+      padding: 6px 11px; border-radius: 14px; font-size: 12px;
+      white-space: nowrap; cursor: pointer; font-weight: 500;
+    }
+    .chip.active {
+      background: var(--crimson-glow); border-color: var(--crimson); color: #fca5a5;
+    }
+
+    .chat-input-area { padding: 8px 14px 14px; background: #1e1f20; display: flex; gap: 8px; align-items: center; }
+    .chat-input-area input[type="text"] {
+      margin: 0; border-radius: 22px; background: #131314;
+      border: 1px solid #3c4043; padding: 11px 16px; color: #fff;
+    }
+    .icon-btn {
+      background: #2b2c2f; border: none; color: #fff;
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; font-size: 18px;
+    }
+    .send-btn { background: var(--crimson); }
+    .api-setup { padding: 14px; background: #1e1f20; margin: 12px; border-radius: 12px; border: 1px solid #3c4043; font-size: 13px; }
+
+    /* STEALTH DESK DIMMER MODE */
+    #ai-overlay.stealth-desk { background: #000000 !important; }
+    #ai-overlay.stealth-desk .ai-header,
+    #ai-overlay.stealth-desk .quick-prompts,
+    #ai-overlay.stealth-desk .chat-input-area { background: #050505 !important; border-color: #141414 !important; }
+    #ai-overlay.stealth-desk .msg.bot { color: #52525b !important; }
+    #ai-overlay.stealth-desk .msg.user { background: #0d0d0f !important; color: #52525b !important; }
+    #ai-overlay.stealth-desk .msg img { opacity: 0.25; }
+    #ai-overlay.stealth-desk .chat-input-area input[type="text"] { background: #000000 !important; border-color: #1a1a1a !important; color: #666 !important; }
+    #ai-overlay.stealth-desk .chip { background: #0a0a0a !important; border-color: #1a1a1a !important; color: #52525b !important; }
+    #ai-overlay.stealth-desk .chip.active { border-color: #450a0a !important; color: #7f1d1d !important; }
+    #ai-overlay.stealth-desk .boss-btn { background: #450a0a !important; color: #a1a1aa !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" id="secret-trigger">
+      <div class="clover-seal">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 45 C42 25, 25 25, 35 45 C15 35, 10 55, 32 58 C15 70, 30 85, 45 68 C45 88, 55 88, 55 68 C70 85, 85 70, 68 58 C90 55, 85 35, 65 45 C75 25, 58 25, 50 45 Z"/>
+          <path d="M48 68 L45 94 L52 94 L51 68 Z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Akademi</div>
+        <span class="brand-sub">Grimoire Plan</span>
+      </div>
+    </div>
+    <button class="bells-pill" onclick="toggleBells()">🔔 Звонки</button>
+  </header>
+
+  <div class="content">
+    <!-- TAB 1: SCHEDULE -->
+    <div id="tab-schedule" class="section active">
+      <div class="timer-card">
+        <div class="timer-top">
+          <div class="timer-badge"><span class="pulse-dot"></span> <span id="timer-status">СТАТУС</span></div>
+          <div class="timer-clock" id="timer-clock">--:--</div>
+        </div>
+        <div class="timer-subj" id="timer-subj">Загрузка времени...</div>
+        <div class="progress-track"><div class="progress-fill" id="timer-bar"></div></div>
+      </div>
+
+      <div class="days" id="days-bar"></div>
+      
+      <div class="card">
+        <div class="card-header">
+          <span id="day-full-title">Понедельник</span>
+          <button class="btn-ghost" onclick="resetSchedule()" style="font-size:11px; padding:4px 8px;">Сброс</button>
+        </div>
+        <div id="lessons-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span>Добавить урок</span></div>
+        <div style="display:flex; gap:8px;">
+          <input type="number" id="lesson-num-input" placeholder="№" min="1" max="8" style="width:70px;">
+          <input type="text" id="lesson-name-input" placeholder="Предмет (напр. Алгебра)">
+        </div>
+        <button class="btn" onclick="addLesson()">Добавить в расписание</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: HOMEWORK -->
+    <div id="tab-hw" class="section">
+      <div class="card">
+        <div class="card-header"><span>Запись в гримуар ДЗ</span></div>
+        <input type="text" id="hw-subj" placeholder="Предмет (напр. Алгебра)">
+        <input type="text" id="hw-task" placeholder="Вставь задание из дневника...">
+        <button class="btn" onclick="addHw()">Сохранить задание</button>
+      </div>
+      <div id="hw-list"></div>
+    </div>
+
+    <!-- TAB 3: SCROLLS (CHEAT SHEETS) -->
+    <div id="tab-scrolls" class="section">
+      <div class="card">
+        <div class="card-header"><span>Новый свиток (шпаргалка)</span></div>
+        <input type="text" id="scroll-title" placeholder="Тема (напр. Формулы по физике)">
+        <textarea id="scroll-body" rows="3" placeholder="Формулы, даты или правила (доступно без интернета)..."></textarea>
+        <button class="btn" onclick="addScroll()">Запечатать свиток</button>
+      </div>
+      <div id="scrolls-list"></div>
+    </div>
+
+    <!-- TAB 4: GRADES + TERM COUNTDOWN -->
+    <div id="tab-grades" class="section">
+      <div class="card">
+        <div class="card-header">
+          <span>Калькулятор балла</span>
+          <span style="color:var(--muted); font-size:11px;">Порог: 3.60</span>
+        </div>
+        <input type="text" id="grades-input" inputmode="numeric" placeholder="Введи оценки подряд: 43453" oninput="calcGrades()">
+        <div id="grades-result" style="margin-top: 14px; font-size: 15px; line-height: 1.6;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>До конца четверти</span>
+          <span style="color:var(--gold); font-size:11px;" id="term-days-left">—</span>
+        </div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Выбери дату последнего учебного дня четверти:</div>
+        <input type="date" id="term-end-date" onchange="saveTermDate()">
+        <div id="term-details" style="margin-top:10px; font-size:13px; color:var(--text);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BELLS MODAL -->
+  <div class="modal-bg" id="bells-modal" onclick="if(event.target===this) toggleBells()">
+    <div class="modal-card">
+      <div class="card-header">
+        <span>Расписание звонков</span>
+        <button class="btn-ghost" onclick="toggleBells()">✕</button>
+      </div>
+      <div id="bells-table"></div>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-item active" onclick="switchTab('schedule', this)">
+      <span>Уроки</span>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" onclick="switchTab('hw', this)">
+      <span>Домашка</span>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" onclick="switchTab('scrolls', this)">
+      <span>Свитки</span>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" onclick="switchTab('grades', this)">
+      <span>Оценки</span>
+      <div class="nav-dot"></div>
+    </div>
+  </nav>
+
+  <!-- SECRET AI CHAT OVERLAY -->
+  <div id="ai-overlay">
+    <div class="ai-header">
+      <div class="ai-title">
+        <span style="color:var(--crimson);">✦</span> Чат
+      </div>
+      <div style="display: flex; gap: 5px;">
+        <button class="btn-ghost" id="stealth-btn" onclick="toggleStealth()" style="background:#2b2c2f; color:#8b8b99; border:none; padding:6px 8px;">🌑 Стелс</button>
+        <button class="btn-ghost" onclick="clearChatMemory()" style="background:#2b2c2f; color:#8b8b99; border:none; padding:6px 8px;">🧹</button>
+        <button class="btn-ghost" onclick="toggleApiBox()" style="background:#2b2c2f; color:#fff; border:none; padding:6px 8px;">🔑</button>
+        <button class="boss-btn" onclick="closeSecret()">СКРЫТЬ</button>
+      </div>
+    </div>
+
+    <div class="api-setup" id="api-box" style="display:none;">
+      <div style="color:#e3e3e3; margin-bottom:6px;">Вставь бесплатный ключ <b>Google Gemini API</b>:</div>
+      <input type="password" id="api-key-input" placeholder="AIzaSy...">
+      <button class="btn" onclick="saveApiKey()">Сохранить ключ</button>
+    </div>
+
+    <div class="chat-box" id="chat-box">
+      <div class="msg bot">Готов. Помню ход диалога — можешь уточнять детали после ответа.</div>
+    </div>
+
+    <div id="preview-area" style="padding: 8px 16px 0; background: #1e1f20; display:none;">
+      <img id="img-preview" style="height: 64px; border-radius: 8px; border: 1px solid #3c4043;">
+    </div>
+
+    <!-- QUICK PROMPT CHIPS -->
+    <div class="quick-prompts" id="prompt-chips">
+      <div class="chip active" onclick="selectMode(this, 'default')">🎯 Чётко и по делу</div>
+      <div class="chip" onclick="selectMode(this, 'student')">✍️ Как школьник</div>
+      <div class="chip" onclick="selectMode(this, 'short')">⚡ Только ответ</div>
+      <div class="chip" onclick="selectMode(this, 'notebook')">📝 В тетрадь (Дано/Найти)</div>
+      <div class="chip" onclick="selectMode(this, 'english')">🇬🇧 Английский</div>
+    </div>
+
+    <div class="chat-input-area">
+      <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)">
+      <button class="icon-btn" onclick="document.getElementById('camera-input').click()">📷</button>
+      <input type="text" id="chat-input" placeholder="Напиши задание или уточни..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="icon-btn send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <script>
+    const bells = {
+      1: { start: "08:30", end: "09:15", brk: "" },
+      2: { start: "09:30", end: "10:15", brk: "перемена 15 мин" },
+      3: { start: "10:35", end: "11:20", brk: "перемена 20 мин" },
+      4: { start: "11:40", end: "12:25", brk: "перемена 20 мин" },
+      5: { start: "12:40", end: "13:25", brk: "перемена 15 мин" },
+      6: { start: "13:45", end: "14:30", brk: "перемена 20 мин" },
+      7: { start: "14:40", end: "15:25", brk: "перемена 10 мин" },
+      8: { start: "15:35", end: "16:20", brk: "перемена 10 мин" }
+    };
+
+    const defaultSchedule = {
+      'Пн': [
+        { num: 2, name: 'Русский язык' },
+        { num: 3, name: 'География' },
+        { num: 4, name: 'Музыка' },
+        { num: 5, name: 'История' },
+        { num: 6, name: 'Вероятность и статистика' },
+        { num: 7, name: 'Алгебра' }
+      ],
+      'Вт': [
+        { num: 1, name: 'Литература' },
+        { num: 2, name: 'Физика' },
+        { num: 3, name: 'Геометрия' },
+        { num: 4, name: 'Английский язык' },
+        { num: 5, name: 'Информатика' },
+        { num: 6, name: 'Труд' }
+      ],
+      'Ср': [
+        { num: 1, name: 'История' },
+        { num: 2, name: 'Литература' },
+        { num: 3, name: 'Английский язык' },
+        { num: 4, name: 'География' },
+        { num: 5, name: 'Алгебра' },
+        { num: 6, name: 'Русский язык' },
+        { num: 7, name: 'Физическая культура' }
+      ],
+      'Чт': [
+        { num: 1, name: 'Физика' },
+        { num: 2, name: 'Физическая культура' },
+        { num: 3, name: 'Алгебра' },
+        { num: 4, name: 'Геометрия' },
+        { num: 5, name: 'Труды' },
+        { num: 6, name: 'Английский язык' },
+        { num: 7, name: 'Биология' }
+      ],
+      'Пт': [
+        { num: 1, name: 'Изобразительное искусство' },
+        { num: 2, name: 'Русский язык' },
+        { num: 3, name: 'Информатика' },
+        { num: 4, name: 'Физика' },
+        { num: 5, name: 'История' },
+        { num: 6, name: 'Русский язык' }
+      ]
+    };
+
+    const dayNames = { 'Пн': 'Понедельник', 'Вт': 'Вторник', 'Ср': 'Среда', 'Чт': 'Четверг', 'Пт': 'Пятница' };
+    const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
+    
+    const jsDay = new Date().getDay();
+    const todayKey = (jsDay >= 1 && jsDay <= 5) ? days[jsDay - 1] : null;
+    let currentDay = todayKey || 'Пн';
+
+    let schedule = JSON.parse(localStorage.getItem('akademi_sched_v2')) || JSON.parse(JSON.stringify(defaultSchedule));
+
+    // Exact Countdown Timer
+    function toSec(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 3600 + m * 60;
+    }
+
+    function formatCountdown(sec) {
+      if (sec < 0) sec = 0;
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    let activeLessonNum = null;
+
+    function updateTimer() {
+      const statusEl = document.getElementById('timer-status');
+      const clockEl = document.getElementById('timer-clock');
+      const subjEl = document.getElementById('timer-subj');
+      const barEl = document.getElementById('timer-bar');
+
+      if (!todayKey || !schedule[todayKey] || !schedule[todayKey].length) {
+        statusEl.innerText = 'ВЫХОДНОЙ';
+        clockEl.innerText = 'Отдых';
+        subjEl.innerText = 'Сегодня уроков нет';
+        barEl.style.width = '0%';
+        return;
+      }
+
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const todayLessons = [...schedule[todayKey]].sort((a, b) => a.num - b.num);
+
+      let foundState = false;
+      let newActiveNum = null;
+
+      for (let i = 0; i < todayLessons.length; i++) {
+        const l = todayLessons[i];
+        const b = bells[l.num];
+        if (!b) continue;
+        const startS = toSec(b.start);
+        const endS = toSec(b.end);
+
+        if (nowSec < startS) {
+          const diff = startS - nowSec;
+          if (i === 0) {
+            statusEl.innerText = 'ДО ПЕРВОГО УРОКА';
+            subjEl.innerText = `${l.num} урок · ${l.name} (${b.start})`;
+            barEl.style.width = '0%';
+          } else {
+            const prevEnd = toSec(bells[todayLessons[i - 1].num].end);
+            const totalBrk = startS - prevEnd;
+            statusEl.innerText = 'ПЕРЕМЕНА';
+            subjEl.innerText = `Далее: ${l.num} урок — ${l.name}`;
+            barEl.style.width = `${Math.min(100, Math.max(0, ((nowSec - prevEnd) / totalBrk) * 100))}%`;
+          }
+          clockEl.innerText = formatCountdown(diff);
+          foundState = true;
+          break;
+        }
+
+        if (nowSec >= startS && nowSec < endS) {
+          const left = endS - nowSec;
+          const total = endS - startS;
+          statusEl.innerText = `ИДЁТ ${l.num} УРОК`;
+          clockEl.innerText = formatCountdown(left);
+          subjEl.innerText = `${l.name} · до звонка в ${b.end}`;
+          barEl.style.width = `${((nowSec - startS) / total) * 100}%`;
+          newActiveNum = l.num;
+          foundState = true;
+          break;
+        }
+      }
+
+      if (!foundState) {
+        statusEl.innerText = 'УРОКИ ОКОНЧЕНЫ';
+        clockEl.innerText = '00:00';
+        subjEl.innerText = 'На сегодня все занятия завершены';
+        barEl.style.width = '100%';
+      }
+
+      if (newActiveNum !== activeLessonNum) {
+        activeLessonNum = newActiveNum;
+        renderLessons();
+      }
+    }
+
+    setInterval(updateTimer, 1000);
+
+    // Navigation & Schedule Render
+    function switchTab(tab, el) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      el.classList.add('active');
+    }
+
+    function renderDays() {
+      document.getElementById('days-bar').innerHTML = days.map(d =>
+        `<button class="day-btn ${d === currentDay ? 'active' : ''}" onclick="selectDay('${d}')">${d}</button>`
+      ).join('');
+      document.getElementById('day-full-title').innerText = dayNames[currentDay];
+      renderLessons();
+    }
+
+    function selectDay(d) { currentDay = d; renderDays(); }
+
+    function renderLessons() {
+      const list = document.getElementById('lessons-list');
+      const items = (schedule[currentDay] || []).sort((a, b) => a.num - b.num);
+      if (!items.length) {
+        list.innerHTML = '<div style="color:var(--muted); text-align:center; padding:12px;">Уроков нет</div>';
+        return;
+      }
+      list.innerHTML = items.map((l, i) => {
+        const b = bells[l.num] || { start: '—', end: '—', brk: '' };
+        const isNow = (currentDay === todayKey && l.num === activeLessonNum);
+        return `
+          <div class="lesson-row ${isNow ? 'now' : ''}">
+            <div class="lesson-num">${l.num}</div>
+            <div class="lesson-info">
+              <div class="lesson-name">${l.name}</div>
+              <div class="lesson-time">${b.start} – ${b.end} ${b.brk ? '· ' + b.brk : ''}</div>
+            </div>
+            <button class="btn-ghost" onclick="delLesson(${i})" style="padding:4px 8px;">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addLesson() {
+      const num = parseInt(document.getElementById('lesson-num-input').value) || (schedule[currentDay].length + 1);
+      const name = document.getElementById('lesson-name-input').value.trim();
+      if (!name) return;
+      schedule[currentDay].push({ num, name });
+      localStorage.setItem('akademi_sched_v2', JSON.stringify(schedule));
+      document.getElementById('lesson-num-input').value = '';
+      document.getElementById('lesson-name-input').value = '';
+      renderLessons();
+      updateTimer();
+    }
+
+    function delLesson(idx) {
+      schedule[currentDay].splice(idx, 1);
+      localStorage.setItem('akademi_sched_v2', JSON.stringify(schedule));
+      renderLessons();
+      updateTimer();
+    }
+
+    function resetSchedule() {
+      if (confirm('Вернуть исходное расписание?')) {
+        schedule = JSON.parse(JSON.stringify(defaultSchedule));
+        localStorage.setItem('akademi_sched_v2', JSON.stringify(schedule));
+        renderLessons();
+        updateTimer();
+      }
+    }
+
+    // Bells Modal
+    function toggleBells() {
+      const m = document.getElementById('bells-modal');
+      m.classList.toggle('open');
+      if (m.classList.contains('open')) {
+        document.getElementById('bells-table').innerHTML = Object.entries(bells).map(([n, info]) => `
+          <div class="bell-row">
+            <span><b style="color:var(--crimson);">${n} урок</b> · ${info.start}–${info.end}</span>
+            <span style="color:var(--muted);">${info.brk || 'начало'}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Homework + Instant AI Solve
+    let hwList = JSON.parse(localStorage.getItem('akademi_hw')) || [];
+    function renderHw() {
+      const box = document.getElementById('hw-list');
+      if (!hwList.length) {
+        box.innerHTML = '<div style="color:var(--muted); text-align:center; font-size:13px; margin-top:20px;">Заданий пока нет</div>';
+        return;
+      }
+      box.innerHTML = hwList.map((h, i) => `
+        <div class="card">
+          <div style="font-weight:700; color:var(--gold); font-size:12px; text-transform:uppercase; letter-spacing:0.8px;">${h.subj}</div>
+          <div style="margin-top:6px; font-size:15px; line-height:1.4;">${h.task}</div>
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <button class="btn-solve" onclick="solveHw(${i})">⚡ Решить с ИИ</button>
+            <button class="btn-ghost" onclick="delHw(${i})">✓ Сделано</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addHw() {
+      const subj = document.getElementById('hw-subj').value.trim() || 'Предмет';
+      const task = document.getElementById('hw-task').value.trim();
+      if (!task) return;
+      hwList.unshift({ subj, task });
+      localStorage.setItem('akademi_hw', JSON.stringify(hwList));
+      document.getElementById('hw-subj').value = '';
+      document.getElementById('hw-task').value = '';
+      renderHw();
+    }
+
+    function delHw(i) { hwList.splice(i, 1); localStorage.setItem('akademi_hw', JSON.stringify(hwList)); renderHw(); }
+
+    function solveHw(i) {
+      const item = hwList[i];
+      openSecret();
+      document.getElementById('chat-input').value = `Предмет: ${item.subj}. Задание: ${item.task}`;
+      sendMessage();
+    }
+
+    // Scrolls (Offline Cheat Sheets)
+    let scrolls = JSON.parse(localStorage.getItem('akademi_scrolls')) || [];
+    function renderScrolls() {
+      const box = document.getElementById('scrolls-list');
+      if (!scrolls.length) {
+        box.innerHTML = '<div style="color:var(--muted); text-align:center; font-size:13px; margin-top:20px;">Свитков пока нет. Сохраняй сюда формулы или ответы из чата.</div>';
+        return;
+      }
+      box.innerHTML = scrolls.map((s, i) => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:700; color:var(--gold); font-size:13px; text-transform:uppercase;">📜 ${s.title}</span>
+            <button class="btn-ghost" onclick="delScroll(${i})" style="padding:3px 7px; font-size:11px;">✕</button>
+          </div>
+          <div style="margin-top:8px; font-size:14px; line-height:1.5; color:var(--text);">${s.body.replace(/\n/g, '<br>')}</div>
+        </div>
+      `).join('');
+    }
+
+    function addScroll(customTitle, customBody) {
+      const title = customTitle || document.getElementById('scroll-title').value.trim() || 'Заметка';
+      const body = customBody || document.getElementById('scroll-body').value.trim();
+      if (!body) return;
+      scrolls.unshift({ title, body });
+      localStorage.setItem('akademi_scrolls', JSON.stringify(scrolls));
+      if (!customBody) {
+        document.getElementById('scroll-title').value = '';
+        document.getElementById('scroll-body').value = '';
+      }
+      renderScrolls();
+    }
+
+    function delScroll(i) { scrolls.splice(i, 1); localStorage.setItem('akademi_scrolls', JSON.stringify(scrolls)); renderScrolls(); }
+
+    function saveBotReplyToScroll(btn, encodedText) {
+      const text = decodeURIComponent(encodedText);
+      const now = new Date();
+      const timeTag = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      addScroll(`Свиток (${timeTag})`, text);
+      btn.innerText = '✓ Сохранено в Свитки';
+      btn.style.color = '#10b981';
+    }
+
+    // Grades Calculator (Threshold 3.6) + Term Countdown
+    function calcGrades() {
+      const raw = document.getElementById('grades-input').value.replace(/[^2-5]/g, '');
+      const res = document.getElementById('grades-result');
+      if (!raw) { res.innerHTML = ''; return; }
+      const nums = raw.split('').map(Number);
+      const sum = nums.reduce((a, b) => a + b, 0);
+      const avg = sum / nums.length;
+      let html = `Средний балл: <b style="color:${avg >= 3.6 ? 'var(--success)' : 'var(--crimson)'}; font-size:20px;">${avg.toFixed(2)}</b> <span style="color:var(--muted); font-size:13px;">(${nums.length} оц.)</span>`;
+      
+      if (avg < 3.6) {
+        let fives = 0;
+        while ((sum + fives * 5) / (nums.length + fives) < 3.6) fives++;
+        let fours = 0;
+        while ((sum + fours * 4) / (nums.length + fours) < 3.6) fours++;
+        html += `<br>До порога <b>3.60</b> нужно: <b>${fives}</b> пятёрок или <b>${fours}</b> четвёрок.`;
+      } else {
+        html += `<br><span style="color:var(--success)">Четвёрка уже выходит!</span>`;
+      }
+      res.innerHTML = html;
+    }
+
+    function saveTermDate() {
+      const val = document.getElementById('term-end-date').value;
+      if (val) {
+        localStorage.setItem('akademi_term_end', val);
+        renderTermCountdown();
+      }
+    }
+
+    function renderTermCountdown() {
+      const saved = localStorage.getItem('akademi_term_end') || '2026-12-29';
+      document.getElementById('term-end-date').value = saved;
+      const target = new Date(saved + 'T23:59:59');
+      const now = new Date();
+      const badge = document.getElementById('term-days-left');
+      const det = document.getElementById('term-details');
+
+      if (target < now) {
+        badge.innerText = 'Завершена';
+        det.innerHTML = 'Четверть уже закончилась! Выбери дату следующей.';
+        return;
+      }
+
+      let schoolDays = 0;
+      let totalDays = 0;
+      let cur = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      while (cur <= target) {
+        totalDays++;
+        const d = cur.getDay();
+        if (d >= 1 && d <= 5) schoolDays++;
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      badge.innerText = `${schoolDays} уч. дн.`;
+      det.innerHTML = `Осталось учебных дней (Пн–Пт): <b style="color:var(--crimson); font-size:16px;">${schoolDays}</b> <span style="color:var(--muted);">(всего календарных: ${totalDays})</span>`;
+    }
+
+    // SECRET TRIGGER & STEALTH DESK DIMMER
+    let pressTimer;
+    const trigger = document.getElementById('secret-trigger');
+    trigger.addEventListener('touchstart', () => { pressTimer = setTimeout(openSecret, 1100); });
+    trigger.addEventListener('touchend', () => clearTimeout(pressTimer));
+    trigger.addEventListener('mousedown', () => { pressTimer = setTimeout(openSecret, 1100); });
+    trigger.addEventListener('mouseup', () => clearTimeout(pressTimer));
+
+    function openSecret() {
+      document.getElementById('ai-overlay').classList.add('open');
+      if (!localStorage.getItem('gemini_key')) document.getElementById('api-box').style.display = 'block';
+    }
+    function closeSecret() { document.getElementById('ai-overlay').classList.remove('open'); }
+    function toggleStealth() {
+      const overlay = document.getElementById('ai-overlay');
+      const btn = document.getElementById('stealth-btn');
+      overlay.classList.toggle('stealth-desk');
+      btn.style.color = overlay.classList.contains('stealth-desk') ? '#dc2626' : '#8b8b99';
+    }
+    function toggleApiBox() {
+      const box = document.getElementById('api-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+    function saveApiKey() {
+      const k = document.getElementById('api-key-input').value.trim();
+      if (k) { localStorage.setItem('gemini_key', k); document.getElementById('api-box').style.display = 'none'; }
+    }
+
+    // Prompt Modes & Conversational Memory
+    let currentPromptMode = 'default';
+    let chatHistory = [];
+
+    const promptInstructions = {
+      default: "Ты помощник для ученика 7 класса. Отвечай максимально четко, структурно и по делу, чтобы было удобно быстро списать с экрана телефона:\n\n",
+      student: "Отвечай простым, естественным языком обычного ученика 7 класса — без заумных терминов, канцелярита и сложных речевых оборотов, чтобы учитель подумал, что ученик написал сам:\n\n",
+      short: "Дай ТОЛЬКО финальный ответ (цифру, букву теста или слово) без объяснений и лишних слов. Если заданий несколько — списком по номерам:\n\n",
+      notebook: "Оформи решение строго как для записи в школьную тетрадь (если физика/геометрия — с блоками Дано, Найти, Решение, Ответ; если алгебра — по действиям):\n\n",
+      english: "Выполни задание по английскому языку (7 класс): напиши только правильные слова/формы по номерам и дай краткий перевод предложений:\n\n"
+    };
+
+    function selectMode(el, mode) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      currentPromptMode = mode;
+    }
+
+    function clearChatMemory() {
+      chatHistory = [];
+      document.getElementById('chat-box').innerHTML = '<div class="msg bot">Контекст очищен. Готов к новому заданию.</div>';
+    }
+
+    // Image & Gemini API Chat
+    let currentBase64 = null;
+    function handleImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        currentBase64 = ev.target.result.split(',')[1];
+        document.getElementById('img-preview').src = ev.target.result;
+        document.getElementById('preview-area').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function formatReply(text) {
+      return text
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+        .replace(/`(.*?)`/g, '<code>$1</code>')
+        .replace(/\n/g, '<br>');
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text && !currentBase64) return;
+      
+      const apiKey = localStorage.getItem('gemini_key');
+      if (!apiKey) { alert('Сначала вставь бесплатный ключ в меню 🔑'); return; }
+
+      const chatBox = document.getElementById('chat-box');
+      let userHtml = `<div class="msg user">`;
+      if (currentBase64) userHtml += `<img src="data:image/jpeg;base64,${currentBase64}">`;
+      if (text) userHtml += `${text}`;
+      userHtml += `</div>`;
+      chatBox.innerHTML += userHtml;
+
+      const sentImg = currentBase64;
+      currentBase64 = null;
+      input.value = '';
+      document.getElementById('preview-area').style.display = 'none';
+
+      const loadingId = 'msg-' + Date.now();
+      chatBox.innerHTML += `<div class="msg bot" id="${loadingId}" style="color:#8b8b99;">Решаю...</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      try {
+        const currentParts = [];
+        const promptText = text || "Реши задание с фотографии.";
+        currentParts.push({ text: promptInstructions[currentPromptMode] + promptText });
+        if (sentImg) currentParts.push({ inline_data: { mime_type: "image/jpeg", data: sentImg } });
+
+        chatHistory.push({ role: "user", parts: currentParts });
+        if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
+
+        const apiUrl = "https://googleapis.com" + apiKey;
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: chatHistory })
+        });
+        const data = await response.json();
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || ('Ошибка: ' + (data.error?.message || 'проверь API ключ'));
+        
+        if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
+          chatHistory.push({ role: "model", parts: [{ text: reply }] });
+        }
+
+        const botEl = document.getElementById(loadingId);
+        botEl.style.color = '';
+        botEl.innerHTML = formatReply(reply) + `<br><button class="save-scroll-btn" onclick="saveBotReplyToScroll(this, '${encodeURIComponent(reply)}')">📌 В свиток</button>`;
+      } catch (err) {
+        document.getElementById(loadingId).innerText = 'Ошибка сети. Проверь интернет или VPN.';
+      }
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    renderDays();
+    renderHw();
+    renderScrolls();
+    renderTermCountdown();
+    updateTimer();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
