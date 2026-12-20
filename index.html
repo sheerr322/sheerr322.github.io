@@ -883,29 +883,43 @@
       chatBox.innerHTML += `<div class="msg bot" id="${loadingId}" style="color:#8b8b99;">Решаю...</div>`;
       chatBox.scrollTop = chatBox.scrollHeight;
 
-                  try {
-        chatHistory.push({ role: 'user', content: text || 'Ответь по фото' });
-        if (chatHistory.length > 6) chatHistory = chatHistory.slice(-6);
+                        try {
+        let gKey = localStorage.getItem('groq_key');
+        if (!gKey) {
+          gKey = prompt('Вставь бесплатный ключ Groq (gsk_...):');
+          if (!gKey) { document.getElementById(loadingId).innerText = 'Нужен ключ Groq.'; return; }
+          localStorage.setItem('groq_key', gKey.trim());
+        }
 
-        const base = ["https://", "text.pollinations.ai", "/"].join("");
+        chatHistory.push({ role: 'user', content: text || 'Привет' });
+        if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
+
+        const base = ["https://", "groq.com"].join("");
         const response = await fetch(base, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + gKey.trim()
+          },
           body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
             messages: [
               { role: 'system', content: promptInstructions[currentPromptMode] },
               ...chatHistory
             ]
           })
         });
-        const reply = await response.text();
-        chatHistory.push({ role: 'assistant', content: reply });
+        const data = await response.json();
+        const reply = data.choices?.[0]?.message?.content || ('Ошибка: ' + (data.error?.message || 'проверь ключ'));
+        if (data.choices?.[0]?.message?.content) chatHistory.push({ role: 'assistant', content: reply });
 
         const botEl = document.getElementById(loadingId);
         botEl.style.color = '';
         botEl.innerHTML = formatReply(reply) + `<br><button class="save-scroll-btn" onclick="saveBotReplyToScroll(this, '${encodeURIComponent(reply)}')">📌 В свиток</button>`;
       } catch (err) {
         document.getElementById(loadingId).innerText = 'Ошибка сети. Проверь интернет.';
+      }
+      
       }
 
       chatBox.scrollTop = chatBox.scrollHeight;
