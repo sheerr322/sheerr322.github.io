@@ -884,11 +884,12 @@
       chatBox.scrollTop = chatBox.scrollHeight;
 
       try {
-        const userContent = [];
-        userContent.push({ type: "text", text: text || "Реши задание с фотографии." });
-        if (sentImg) userContent.push({ type: "image_url", image_url: { url: sentImg } });
+                const userContent = sentImg
+          ? [{ type: "text", text: text || "Реши задание с фотографии." }, { type: "image_url", image_url: { url: sentImg } }]
+          : text;
 
         chatHistory.push({ role: "user", content: userContent });
+
         if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
 
         const messagesPayload = [
